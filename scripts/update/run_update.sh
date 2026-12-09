@@ -2,7 +2,7 @@
 # Wrapper para ejecutar update.py desde cron en mininuc.
 # - Usa el venv local (.venv/)
 # - Si hay cookies.json actualiza todas las fuentes; si no, omite las privadas
-# - Hace git commit si los datos cambiaron
+# - Trae origin/main, hace git commit si los datos cambiaron y lo sube
 # - Guarda log rotado en logs/update.log
 
 set -euo pipefail
@@ -32,6 +32,9 @@ stamp() { date +"%Y-%m-%d %H:%M:%S"; }
 
   cd "$PROJECT_ROOT"
 
+  # Traer lo que haya en GitHub antes de actualizar (evita que las ramas se separen)
+  git pull --rebase -q origin main
+
   # Decidir flags según disponibilidad de cookies
   FLAGS=""
   if [ ! -f "$SCRIPT_DIR/cookies.json" ]; then
@@ -52,8 +55,8 @@ stamp() { date +"%Y-%m-%d %H:%M:%S"; }
 Archivos actualizados: $CHANGED"
     echo "✓ Commit creado"
 
-    # Descomentar cuando haya remote configurado:
-    # git push
+    git push -q origin main
+    echo "✓ Subido a GitHub"
   fi
 
   echo ""
